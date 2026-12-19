@@ -2,48 +2,58 @@ import { create } from "zustand";
 import { toast } from "react-hot-toast";
 import { axiosInstance } from "../lib/axios";
 
+const errMsg = (error) =>
+  error?.response?.data?.message || error?.message || "Something went wrong";
+
 export const useChatStore = create((set, get) => ({
-    messages: [],
-    users: [],
-    selectedUser: null,
-    isUserLoading: false,
-    isMessagesLoading: false,
+  messages: [],
+  users: [],
+  selectedUser: null,
+  isUsersLoading: false, // FIX: Sidebar reads isUsersLoading (was isUserLoading)
+  isMessagesLoading: false,
 
-    getUsers: async () => {
-        set({ isUserLoading: true });
-        try {
-            const res = await axiosInstance.get("/messages/users");
-            set({ users: res.data });
-        } catch (error) {
-            toast.error(error.response.data.message);
-        } finally {
-            set({ isUserLoading: false });
-        }
-    },
+  getUsers: async () => {
+    set({ isUsersLoading: true });
+    try {
+      const res = await axiosInstance.get("/messages/users");
+      set({ users: res.data });
+    } catch (error) {
+      toast.error(errMsg(error)); // FIX: no crash when server is unreachable
+    } finally {
+      set({ isUsersLoading: false });
+    }
+  },
 
-    getMessages: async (userId) => {
-        set({ isMessagesLoading: true });
-        try {
-            const res = await axiosInstance.get(`/messages/${userId}`);
-            set({ messages: res.data });
-        } catch (error) {
-            toast.error(error.response.data.message);
-        } finally {
-            set({ isMessagesLoading: false });
-        }
-    },
+  getMessages: async (userId) => {
+    set({ isMessagesLoading: true });
+    try {
+      const res = await axiosInstance.get(`/messages/${userId}`);
+      set({ messages: res.data });
+    } catch (error) {
+      toast.error(errMsg(error));
+    } finally {
+      set({ isMessagesLoading: false });
+    }
+  },
 
-    sendMessages: async (messsagedata) => {
-        const {selectedUser, messages} = get();
-        try {
-            const res = await axiosInstance.post(`/messages/send/${selectedUser._id}`, messsagedata);
-            set({messages:[...messages,res.data]});
-        } catch (error) {
-            toast.error(error.response.data.message);
-        }
-    },
+  // FIX: renamed from sendMessages -> sendMessage (MessageInput calls sendMessage)
+  sendMessage: async (messageData) => {
+    const { selectedUser } = get();
+    try {
+      const res = await axiosInstance.post(
+        `/messages/send/${selectedUser._id}`,
+        messageData
+      );
+      set((state) => ({ messages: [...state.messages, res.data] }));
+    } catch (error) {
+      toast.error(errMsg(error));
+      throw error; // so MessageInput doesn't clear the box on failure
+    }
+  },
 
-    subscribeToMessages: () => {},
-    unsubscribeFromMessages: () => {},
-    setSelectedUser: (selectedUser) => set({ selectedUser }),
+  // real-time (socket.io) not wired yet - placeholders
+  subscribeToMessages: () => {},
+  unsubscribeFromMessages: () => {},
+
+  setSelectedUser: (selectedUser) => set({ selectedUser }),
 }));
