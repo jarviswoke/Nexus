@@ -36,7 +36,6 @@ export const useChatStore = create((set, get) => ({
     }
   },
 
-  // FIX: renamed from sendMessages -> sendMessage (MessageInput calls sendMessage)
   sendMessage: async (messageData) => {
     const { selectedUser } = get();
     try {
