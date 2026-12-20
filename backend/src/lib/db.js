@@ -6,7 +6,7 @@ export const connectDB = async () => {
       // fail fast (5s) instead of hanging 30s when the cluster is unreachable
       serverSelectionTimeoutMS: 5000,
     });
-    console.log("MongoDB connected: " + mongoose.connection.host);
+    console.log("MongoDB connected, database:", mongoose.connection.name);
   } catch (error) {
     console.log("MongoDB connection error:", error.message);
   }

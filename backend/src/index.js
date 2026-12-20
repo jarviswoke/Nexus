@@ -7,10 +7,10 @@ import { connectDB } from "./lib/db.js";
 
 import authRoutes from "./routes/authroute.js";
 import messageRoutes from "./routes/messageRoute.js";
+import {app, server} from "./lib/soket.js"
 
 dotenv.config();
-const app = express();
-// FIX: frontend axios points to 5001, so default to 5001 (was 5000)
+
 const PORT = process.env.PORT || 5001;
 
 app.use(
@@ -27,7 +27,7 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log("server is running on PORT " + PORT);
   connectDB();
 });
