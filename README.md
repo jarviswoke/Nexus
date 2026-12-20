@@ -1,4 +1,4 @@
-# Nexus: Real-Time Chat App
+# Nexus: Real Time Chat App
 
 A full-stack, real-time one-to-one chat application built with the MERN stack and Socket.IO. Users can sign up, log in, see who is online, exchange text and image messages, and customize the interface with 30+ themes.
 
@@ -155,8 +155,6 @@ CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-> Never commit `.env`. Only `.env.example`, which holds placeholder values, is tracked.
-
 ## Deployment (Render)
 
 The backend serves the built frontend in production, so the whole app runs as a single web service on one origin.
@@ -188,7 +186,7 @@ The backend serves the built frontend in production, so the whole app runs as a 
 
 ## What I Learned
 
-Building Nexus covered cookie-based JWT authentication, global state with Zustand, WebSocket user mapping, image upload pipelines, Express 5 differences (for example named wildcard routes), MongoDB Atlas networking, and deploying a full-stack app on a single origin. Day-by-day notes are in the [`docs/`](docs) folder.
+Building Nexus covered cookie-based JWT authentication, global state with Zustand, WebSocket user mapping, image upload pipelines, Express 5 differences (for example named wildcard routes), MongoDB Atlas networking, and deploying a full-stack app on a single origin. 
 
 ## Acknowledgements
 
