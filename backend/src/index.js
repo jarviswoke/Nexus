@@ -7,7 +7,7 @@ import { connectDB } from "./lib/db.js";
 
 import authRoutes from "./routes/authroute.js";
 import messageRoutes from "./routes/messageRoute.js";
-import {app, server} from "./lib/soket.js"
+import {app, server} from "./lib/socket.js"
 
 dotenv.config();
 
