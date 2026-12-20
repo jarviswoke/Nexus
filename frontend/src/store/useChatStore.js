@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { toast } from "react-hot-toast";
 import { axiosInstance } from "../lib/axios";
+import { useAuthStore } from "./useAuthStore";
 
 const errMsg = (error) =>
   error?.response?.data?.message || error?.message || "Something went wrong";
@@ -51,8 +52,23 @@ export const useChatStore = create((set, get) => ({
   },
 
   // real-time (socket.io) not wired yet - placeholders
-  subscribeToMessages: () => {},
-  unsubscribeFromMessages: () => {},
+  subscribeToMessages: () => {
+    const { selectedUser } = get()
+    if(!selectedUser) return;
+
+    const socket = useAuthStore.getState().socket;
+
+    socket.on("newMessage", (newMessage) => {
+      set({
+        message: [...get().messages, newMessage],
+      });
+    });
+  },
+  
+  unsubscribeFromMessages: () => {
+    const socket = useAuthStore.getState().socket;
+    socket.off("newMessage");
+  },
 
   setSelectedUser: (selectedUser) => set({ selectedUser }),
 }));

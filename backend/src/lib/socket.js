@@ -10,7 +10,7 @@ const io = new Server(server, {
         origin: ["http://localhost:5173"],
         credentials: true,
     },
-});
+}); 
 
 // userId -> socketId
 const userSocketMap = {};

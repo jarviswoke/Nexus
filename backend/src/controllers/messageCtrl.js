@@ -1,6 +1,7 @@
 import User from "../models/user_model.js";
 import Message from "../models/message_model.js";
 import cloudinary from "../lib/cloudinary.js"; 
+import { getReceiverSocketId, io } from "../lib/socket.js";
 
 export const getUsersForSidebar = async (req, res) => {
   try {
@@ -31,8 +32,7 @@ export const getMessages = async (req, res) => {
 
     res.status(200).json(messages);
   } catch (error) {
-    console.log("Error in getMessages controller: ", error.message);
-    // FIX: frontend reads error.response.data.message, so use "message" key
+    console.log("Error in getMessages controller: ", error.message); 
     res.status(500).json({ message: "Internal server error" });
   }
 };
@@ -40,7 +40,7 @@ export const getMessages = async (req, res) => {
 export const sendMessage = async (req, res) => {
   try {
     const { text, image } = req.body;
-    const { id: receiverId } = req.params; // FIX: was reciverId, then used as receiverId (undefined)
+    const { id: receiverId } = req.params; 
     const senderId = req.user._id;
 
     let imageUrl;
@@ -57,6 +57,12 @@ export const sendMessage = async (req, res) => {
     });
 
     await newMessage.save();
+
+    const getReceiverSocketId = getReceiverSocketId(receiverId);
+    if(getReceiverSocketId) {
+      io.to(getReceiverSocketId).emit("newMessage", newMessage);
+    }
+
     res.status(201).json(newMessage);
   } catch (error) {
     console.log("Error in sendMessage controller: ", error.message);
